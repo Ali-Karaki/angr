@@ -4,11 +4,14 @@ pub mod cfg_graph;
 pub mod claripy;
 pub mod fact_collector;
 pub mod function_graph;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod fuzzer;
 pub mod graph_utils;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod icicle;
 pub mod segmentlist;
 pub mod variable_recovery_ssa;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod winemu;
 pub mod x87;
 
@@ -34,9 +37,12 @@ fn import_submodule<'py>(
 
 #[pymodule]
 fn rustylib(m: &Bound<'_, PyModule>) -> PyResult<()> {
-    import_submodule(m.py(), m, "angr.rustylib", "fuzzer", fuzzer::fuzzer)?;
-    import_submodule(m.py(), m, "angr.rustylib", "icicle", icicle::icicle)?;
-    import_submodule(m.py(), m, "angr.rustylib", "winemu", winemu::winemu)?;
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        import_submodule(m.py(), m, "angr.rustylib", "fuzzer", fuzzer::fuzzer)?;
+        import_submodule(m.py(), m, "angr.rustylib", "icicle", icicle::icicle)?;
+        import_submodule(m.py(), m, "angr.rustylib", "winemu", winemu::winemu)?;
+    }
     import_submodule(
         m.py(),
         m,
